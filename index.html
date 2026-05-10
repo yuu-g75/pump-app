@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消防ポンプ圧力計算アプリ</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 15px;
+      background-color: #f4f7f6;
+      color: #333;
+    }
+    h1 {
+      font-size: 1.2rem;
+      text-align: center;
+      color: #b30000;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+    }
+    .input-group {
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      font-size: 0.9rem;
+      flex: 1;
+    }
+    input {
+      width: 80px;
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      text-align: right;
+    }
+    .result-box {
+      background: #e8f4f8;
+      border-left: 5px solid #007bb5;
+      padding: 15px;
+      border-radius: 4px;
+      margin-top: 20px;
+    }
+    .result-text {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 5px 0;
+      color: #004b73;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>消防ポンプ圧力計算ツール</h1>
+
+  <div class="card">
+    <div class="input-group">
+      <label>ノズル根本圧力 (MPa)</label>
+      <input type="number" id="nozzle" value="0.3" step="0.05">
+    </div>
+    <div class="input-group">
+      <label>流量 (m³/min)</label>
+      <input type="number" id="flow" value="0.5" step="0.05">
+    </div>
+  </div>
+
+  <div class="card">
+    <p style="font-size: 0.9rem; font-weight: bold; margin-top: 0;">ホース延長本数</p>
+    <div class="input-group">
+      <label>40mmホース (本)</label>
+      <input type="number" id="hose40" value="0" min="0">
+    </div>
+    <div class="input-group">
+      <label>50mmホース (本)</label>
+      <input type="number" id="hose50" value="0" min="0">
+    </div>
+    <div class="input-group">
+      <label>65mmホース (本)</label>
+      <input type="number" id="hose65" value="0" min="0">
+    </div>
+  </div>
+
+  <div class="card">
+    <p style="font-size: 0.9rem; font-weight: bold; margin-top: 0;">分岐・その他</p>
+    <div class="input-group">
+      <label>65ミリ分岐 (個)</label>
+      <input type="number" id="branch65" value="0" min="0">
+    </div>
+    <div class="input-group">
+      <label>マルチ分岐 (個)</label>
+      <input type="number" id="branchMulti" value="0" min="0">
+    </div>
+    <div class="input-group">
+      <label>背圧（高低差など）(MPa)</label>
+      <input type="number" id="back" value="0" step="0.05">
+    </div>
+    <div class="input-group">
+      <label>有圧水理の圧力 (MPa)</label>
+      <input type="number" id="hydro" value="0" step="0.05">
+    </div>
+  </div>
+
+  <div class="result-box">
+    <p>総摩擦損失: <span id="lossResult">0.00</span> MPa</p>
+    <p class="result-text">必要ポンプ圧力: <span id="pressureResult">0.30</span> MPa</p>
+  </div>
+
+  <script>
+    // 入力値が変わるたびに計算を実行する設定
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+      input.addEventListener('input', calculatePressure);
+    });
+
+    function calculatePressure() {
+      // 値の取得
+      const nozzle = parseFloat(document.getElementById('nozzle').value) || 0;
+      const flow = parseFloat(document.getElementById('flow').value) || 0;
+      const hose40 = parseFloat(document.getElementById('hose40').value) || 0;
+      const hose50 = parseFloat(document.getElementById('hose50').value) || 0;
+      const hose65 = parseFloat(document.getElementById('hose65').value) || 0;
+      const branch65 = parseFloat(document.getElementById('branch65').value) || 0;
+      const branchMulti = parseFloat(document.getElementById('branchMulti').value) || 0;
+      const back = parseFloat(document.getElementById('back').value) || 0;
+      const hydro = parseFloat(document.getElementById('hydro').value) || 0;
+
+      // 摩擦損失の計算
+      const loss40 = 1.5682 * hose40 * Math.pow(flow, 2);
+      const loss50 = 0.3654 * hose50 * Math.pow(flow, 2);
+      const loss65 = 0.1365 * hose65 * Math.pow(flow, 2);
+      const lossBranch = (branch65 * 0.05) + (branchMulti * 0.1);
+      
+      const totalLoss = loss40 + loss50 + loss65 + lossBranch;
+
+      // 必要なポンプ圧力の計算
+      const requiredPressure = nozzle + totalLoss + back - hydro;
+
+      // 画面に表示（小数点第2位まで）
+      document.getElementById('lossResult').innerText = totalLoss.toFixed(2);
+      document.getElementById('pressureResult').innerText = requiredPressure.toFixed(2);
+    }
+  </script>
+</body>
+</html>
