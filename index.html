@@ -105,8 +105,8 @@
     </div>
     <div class="input-group">
       <div>
-        <label>背圧・高低差 (m)</label>
-        <span class="note">※10mで0.1MPaとして計算</span>
+        <label>高さ（高低差）(m)</label>
+        <span class="note">※10mにつき0.1MPa追加</span>
       </div>
       <input type="number" id="height" value="0" step="1">
     </div>
@@ -118,7 +118,7 @@
 
   <div class="result-box">
     <p>総摩擦損失 (ホース+分岐): <span id="lossResult">0.00</span> MPa</p>
-    <p>背圧・高低差の損失: <span id="backLossResult">0.00</span> MPa</p>
+    <p>高さによる追加圧力: <span id="backLossResult">0.00</span> MPa</p>
     <p class="result-text">必要ポンプ圧力: <span id="pressureResult">0.30</span> MPa</p>
   </div>
 
@@ -148,8 +148,8 @@
       
       const totalLoss = loss40 + loss50 + loss65 + lossBranch;
 
-      // 背圧の計算（10mで0.1MPa = 1mあたり0.01MPa）
-      const backLoss = height * 0.01;
+      // 高さ（高低差）による圧力の追加（10mごとに0.1MPa）
+      const backLoss = (height / 10) * 0.1;
 
       // 必要なポンプ圧力の計算
       const requiredPressure = nozzle + totalLoss + backLoss - hydro;
